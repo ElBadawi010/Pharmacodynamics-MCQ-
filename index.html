@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacodynamics Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #008080; --secondary: #004d4d; --accent: #ff9800; --bg: #f0f4f8; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 700px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        
+        header h1 { color: var(--primary); margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 15px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,128,128,0.3); font-weight: 600; width: 100%; max-width: 250px; }
+        .btn:hover { transform: scale(1.02); }
+        
+        .question-box { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; text-align: left; color: var(--secondary); line-height: 1.5; }
+        .badge { display: inline-block; background: var(--accent); color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; margin-bottom: 15px; font-weight: bold; }
+        
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: var(--white); border: 2px solid #e0e0e0; padding: 15px; border-radius: 12px; cursor: pointer; text-align: left; transition: 0.3s; font-weight: 500; color: #555; position: relative; }
+        .option-btn:hover { background: #f9f9f9; border-color: var(--primary); }
+        .option-btn.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .option-btn.wrong { background: #f8d7da; border-color: var(--error); color: #721c24; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.8; }
+        
+        /* Explanation Box - Modified for Arabic */
+        .explanation-box { display: none; background: #e8f4f8; border-right: 5px solid var(--primary); padding: 15px; margin-top: 20px; text-align: right; direction: rtl; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 1rem; line-height: 1.6; }
+        
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .progress-bar { width: 100%; height: 8px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        
+        .contact-card { background: #f8f9fa; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.9rem; color: white; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>ElBadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 25px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="90"></div>
+        <h3 id="quiz-title-display" style="color:var(--accent);">Medical Exam</h3>
+        <p>30 Hard MCQs | Clinical Cases Included</p>
+        <button class="btn" onclick="startQuiz()">Start Challenge</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="timer" style="color:var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        
+        <div id="explanation" class="explanation-box">
+            <strong>💡 دكتور السيد بيوضحلك:</strong><br>
+            <span id="explanation-text"></span>
+        </div>
+        
+        <button id="next-btn" class="btn" style="display:none;" onclick="nextQuestion()">Next Question ➡️</button>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>Exam Complete!</h2>
+        <div style="font-size:3rem; font-weight:bold; color:var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:5px 20px; border-radius:20px; font-weight:700; margin-bottom:20px;" id="rank-text">Student</div>
+        
+        <div class="contact-card">
+            <strong>👨‍⚕️ Send Score to Dr. El-Sayed:</strong>
+            <p style="margin:5px 0 10px 0;">Please forward your result for evaluation.</p>
+            <div style="font-weight:600;">📱 01065615878 | 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Telegram</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">WhatsApp</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Restart 🔄</button>
+    </div>
+    <footer style="margin-top:25px; font-size:0.8rem; color:#aaa;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+    // ==========================================
+    // AI INSTRUCTIONS: FILL THIS ARRAY WITH 30 QUESTIONS
+    // Explanation MUST be in Egyptian Arabic + English Terms + [Page No]
+    // ==========================================
+    const quizTitle = "General Pharmacology: Pharmacodynamics"; 
+
+    const mcqQuestions = [
+        { 
+           question: "Pharmacodynamics is best defined as:", 
+           options: ["What the body does to the drug", "What the drug does to the body", "The movement of drug in the body", "The excretion of the drug"], 
+           correct: 1, 
+           explanation: "الـ Pharmacodynamics هي دراسة تأثير الدواء على الجسم (What the drug does to the body)، سواء كان تأثير علاجي (Therapeutic) أو جانبي (Adverse). [Page: 4]" 
+        },
+        { 
+           question: "Which of the following receptor types provides the FASTEST response (milliseconds)?", 
+           options: ["G protein-coupled receptors", "Tyrosine kinase-linked receptors", "Intracellular receptors", "Ligand-gated ion channels"], 
+           correct: 3, 
+           explanation: "أسرع نوع من الـ Receptors هو الـ Ion Channels، لأنه بمجرد ما الـ Agonist يمسك، القناة بتفتح فوراً (Milliseconds). [Page: 6]" 
+        },
+        { 
+           question: "Nicotinic Acetylcholine receptors are an example of which receptor mechanism?", 
+           options: ["Ion Channels", "G protein-coupled receptors", "Tyrosine Kinase", "Intracellular receptors"], 
+           correct: 0, 
+           explanation: "الـ Nicotinic Ach receptors تعتبر مثال كلاسيكي على الـ Ion Channels اللي بتشتغل بسرعة جداً. [Page: 6]" 
+        },
+        { 
+           question: "G protein-coupled receptors consist of how many subunits?", 
+           options: ["One (Monomer)", "Two (Dimer)", "Three (Trimer)", "Four (Tetramer)"], 
+           correct: 2, 
+           explanation: "الـ G protein ده بيكون Trimer يعني بيتكون من 3 وحدات: Alpha (α), Beta (β), Gamma (γ). [Page: 7]" 
+        },
+        { 
+           question: "Which of the following is an example of a G protein-coupled receptor?", 
+           options: ["Insulin receptor", "Nicotinic receptor", "Alpha (α) adrenoceptors", "Steroid receptor"], 
+           correct: 2, 
+           explanation: "الـ Adrenoceptors سواء كانت Alpha أو Beta بتشتغل عن طريق الـ G-proteins، والاستجابة بتاعتها بتاخد ثواني لدقائق. [Page: 7]" 
+        },
+        { 
+           question: "Insulin exerts its effect through binding to:", 
+           options: ["Ligand-gated ion channels", "Receptors linked to Tyrosine Kinase", "G protein-coupled receptors", "Intracellular receptors"], 
+           correct: 1, 
+           explanation: "الإنسولين بيشتغل عن طريق الـ Tyrosine Kinase receptors، وده بيحفز إنزيمات جوه الخلية. [Page: 8]" 
+        },
+        { 
+           question: "Which receptor type involves DNA transcription and protein synthesis, resulting in the slowest response?", 
+           options: ["Intracellular Receptors", "Tyrosine Kinase Receptors", "Ion Channels", "G Protein-coupled Receptors"], 
+           correct: 0, 
+           explanation: "الـ Intracellular receptors دي اللي بتشتغل جوه النواة على الـ DNA عشان تصنع بروتين جديد، عشان كده هي الأبطأ (بتاخد ساعات لأيام) زي الـ Steroids. [Page: 9]" 
+        },
+        { 
+           question: "Aspirin acts through a non-receptor mediated mechanism by inhibiting:", 
+           options: ["DNA synthesis", "Cyclooxygenase enzyme (COX)", "Protein synthesis", "HCL secretion"], 
+           correct: 1, 
+           explanation: "الأسبرين مش بيمسك في Receptor، ده بيشتغل على إنزيم اسمه Cyclooxygenase (COX) ويوقفه، فبيقلل الـ Prostaglandins والالتهاب. [Page: 11]" 
+        },
+        { 
+           question: "Quinolone antibiotics exert their effect by acting on:", 
+           options: ["The genetic apparatus (DNA synthesis)", "Cell wall enzymes", "Ribosomal subunits", "Cell membrane permeability"], 
+           correct: 0, 
+           explanation: "الـ Quinolones بتشتغل على الـ Genetic Apparatus بتاع البكتيريا وتوقف تصنيع الـ DNA. [Page: 11]" 
+        },
+        { 
+           question: "The use of Liquid Paraffin for constipation is an example of drug action by:", 
+           options: ["Chemical action", "Physical means", "Enzymatic inhibition", "Receptor binding"], 
+           correct: 1, 
+           explanation: "زيت البرافين (Liquid Paraffin) بيشتغل بطريقة فيزيائية (Physical means) كملين، ملوش دعوة بمستقبلات كيميائية. [Page: 11]" 
+        },
+        { 
+           question: "Antacids treat peptic ulcers by neutralizing HCL. This mechanism is classified as:", 
+           options: ["Physical Action", "Chemical Action", "Enzymatic Action", "Receptor-mediated Action"], 
+           correct: 1, 
+           explanation: "مضادات الحموضة (Antacids) بتعمل تفاعل كيميائي (Chemical Action) بتعادل بيه حمض المعدة (HCL). [Page: 11]" 
+        },
+        { 
+           question: "In a Graded Dose-Response relationship:", 
+           options: ["Response is all-or-none", "Response increases proportionally to the dose", "Response must be tested in a group of animals", "Example is prevention of convulsions"], 
+           correct: 1, 
+           explanation: "في الـ Graded response، كل ما تزود الجرعة، الاستجابة بتزيد (Proportional) زي تأثير الأدرينالين على القلب. [Page: 12]" 
+        },
+        { 
+           question: "Which of the following represents a Quantal Response?", 
+           options: ["Heart rate increase with adrenaline", "Blood pressure drop with hydralazine", "Prevention of convulsions by antiepileptics", "Muscle contraction intensity"], 
+           correct: 2, 
+           explanation: "الـ Quantal response دي استجابة (يا أبيض يا إسود) All-or-none، زي إن الدواء يمنع التشنجات أو لأ، ودي لازم تتقاس في مجموعة (Population). [Page: 12]" 
+        },
+        { 
+           question: "Efficacy (Emax) is best described as:", 
+           options: ["The dose required to produce 50% response", "The maximal response a drug can elicit at full concentration", "The safety margin of the drug", "The affinity of the drug to the receptor"], 
+           correct: 1, 
+           explanation: "الـ Efficacy هي أقصى تأثير الدواء يقدر يعمله (Maximal Response) لما نستخدم تركيز كامل، وبنسميها Emax. [Page: 13]" 
+        },
+        { 
+           question: "Potency is measured by:", 
+           options: ["Emax", "ED50", "LD50", "TD50"], 
+           correct: 1, 
+           explanation: "الـ Potency بنقيسها بالـ ED50. الدواء اللي يدي تأثير بجرعة (ED50) أقل، يبقى هو الـ More Potent. [Page: 13]" 
+        },
+        { 
+           question: "If Drug A has a smaller ED50 than Drug B, this means:", 
+           options: ["Drug A is more effective than Drug B", "Drug A is more potent than Drug B", "Drug A is safer than Drug B", "Drug A has higher Emax"], 
+           correct: 1, 
+           explanation: "طالما Drug A بيحتاج جرعة أقل (Smaller ED50) عشان يدي نفس التأثير، يبقى هو أقوى (More Potent) من B. [Page: 13]" 
+        },
+        { 
+           question: "Therapeutic Index (TI) is calculated as:", 
+           options: ["ED50 / LD50", "LD50 / ED50", "Emax / ED50", "ED50 / Emax"], 
+           correct: 1, 
+           explanation: "مؤشر الأمان (Therapeutic Index) بيتحسب بقسمة الجرعة السامة/القاتلة على الجرعة العلاجية (LD50 / ED50). [Page: 14]" 
+        },
+        { 
+           question: "A drug with a NARROW Therapeutic Index (like Warfarin) implies:", 
+           options: ["It is very safe", "It requires careful therapeutic monitoring", "LD50 is much higher than ED50", "It has low potency"], 
+           correct: 1, 
+           explanation: "الدواء اللي الـ TI بتاعه قليل (Narrow) زي الوارفارين، ده خطر ولازم نتابع المريض كويس جداً (Monitoring) لأن الجرعة العلاجية قريبة من السامة. [Page: 14]" 
+        },
+        { 
+           question: "In Competitive (Reversible) Antagonism:", 
+           options: ["The block cannot be overcome by increasing agonist dose", "Maximal response (Emax) is depressed", "The curve shifts to the right (surmountable)", "The antagonist forms a covalent bond"], 
+           correct: 2, 
+           explanation: "في الـ Competitive antagonism، المنافسة بتكون شريفة (Reversible)، فلو زودت جرعة الـ Agonist تقدر تتغلب على الـ Antagonist، والمنحنى يتحرك لليمين (Shift to right). [Page: 15]" 
+        },
+        { 
+           question: "Which statement applies to Irreversible Antagonism?", 
+           options: ["The antagonist makes weak bonds with receptor", "The block is surmountable", "It causes a decrease in Maximal Response (Emax)", "Parallel shift of the curve to the right"], 
+           correct: 2, 
+           explanation: "الـ Irreversible ده بيمسك برابطة قوية (Covalent)، فمهما زودت الـ Agonist مش هتقدر ترجع الـ Max Response، فالـ Emax بتقل. [Page: 15]" 
+        },
+        { 
+           question: "Precipitation occurring when mixing Gentamycin (basic) and Carbenicillin (acidic) is an example of:", 
+           options: ["Physiological Antagonism", "Chemical Antagonism", "Pharmacokinetic Antagonism", "Physical Antagonism"], 
+           correct: 1, 
+           explanation: "لما تخلط دواء حمضي مع دواء قاعدي ويحصل ترسيب (Complex)، ده تفاعل كيميائي مباشر بينهم (Chemical Antagonism). [Page: 16]" 
+        },
+        { 
+           question: "Protamine is used to treat Heparin overdose. This is an example of:", 
+           options: ["Chemical Antagonism", "Physical Antagonism", "Physiological Antagonism", "Pharmacokinetic Antagonism"], 
+           correct: 1, 
+           explanation: "البروتامين شحنته موجبة (+ve) والهيبارين سالبة (-ve)، فبيعادلوا بعض عن طريق الشحنات، وده بنسميه Physical Antagonism. [Page: 16]" 
+        },
+        { 
+           question: "Adrenaline opposing Histamine-induced bronchoconstriction acts as a:", 
+           options: ["Competitive Antagonist", "Chemical Antagonist", "Physiological Antagonist", "Physical Antagonist"], 
+           correct: 2, 
+           explanation: "الأدرينالين بيشتغل على Receptors غير اللي الهيستامين بيشتغل عليها، بس بيعملوا تأثير عكس بعض (واحد يضيق وواحد يوسع الشعب)، فده اسمه Physiological Antagonism. [Page: 16]" 
+        },
+        { 
+           question: "Antacids reducing the absorption of Iron or Aspirin is a type of:", 
+           options: ["Pharmacokinetic Antagonism", "Chemical Antagonism", "Physiological Antagonism", "Competitive Antagonism"], 
+           correct: 0, 
+           explanation: "لما دواء يمنع امتصاص دواء تاني (Absorption)، ده تدخل في حركة الدواء في الجسم، فبنسميه Pharmacokinetic Antagonism. [Page: 16]" 
+        },
+        { 
+           question: "Which of the following receptors has a response duration of 'minutes to hours'?", 
+           options: ["Ion Channels", "Tyrosine Kinase-linked receptors", "G-protein coupled receptors", "Intracellular receptors"], 
+           correct: 1, 
+           explanation: "الـ Tyrosine Kinase زي مستقبلات الإنسولين، استجابتها بتاخد من دقائق لساعات (Minutes to Hours). [Page: 8]" 
+        },
+        { 
+           question: "LD50 represents the dose needed to:", 
+           options: ["Kill 50% of a test group of animals", "Cure 50% of the population", "Produce 50% of maximal response", "Cause toxicity in 50% of patients"], 
+           correct: 0, 
+           explanation: "الـ LD50 (Lethal Dose) هي الجرعة اللي بتموت 50% من حيوانات التجارب. [Page: 14]" 
+        },
+        { 
+           question: "If Drug A has Emax = 100% and Drug B has Emax = 60%, then:", 
+           options: ["Drug B is more effective", "Drug A is more potent", "Drug A is more effective", "Drug B is more potent"], 
+           correct: 2, 
+           explanation: "الفعالية (Efficacy) بتتقاس بالـ Emax. طالما A بيوصل لـ 100% و B أخره 60%، يبقى A is more effective. [Page: 13]" 
+        },
+        { 
+           question: "Steroid receptors are located:", 
+           options: ["On the cell membrane (Ion channels)", "Transmembrane (Tyrosine Kinase)", "Intracellularly (Cytoplasm or Nucleus)", "Outside the cell"], 
+           correct: 2, 
+           explanation: "مستقبلات الستيرويد (Steroids) بتكون جوه الخلية (Intracellular)، لأن الـ Ligand بيعدي الغشاء ويدخل يمسك فيها جوه. [Page: 9]" 
+        },
+        { 
+           question: "Agonist binding to a G-protein coupled receptor leads to:", 
+           options: ["Immediate opening of an ion channel", "Dissociation of a subunit which regulates effectors", "Inhibition of DNA synthesis", "Neutralization of gastric acid"], 
+           correct: 1, 
+           explanation: "لما الـ Agonist يمسك في G-protein receptor، بيحصل انفصال (Dissociation) للـ subunits وده بيحفز الـ Effectors جوه الخلية. [Page: 7]" 
+        },
+        { 
+           question: "An example of a drug acting by inhibiting bacterial DNA synthesis is:", 
+           options: ["Aspirin", "Liquid Paraffin", "Quinolones", "Antacids"], 
+           correct: 2, 
+           explanation: "المضادات الحيوية من عائلة الـ Quinolones هي اللي بتشتغل بإنها تمنع تصنيع الـ DNA في البكتيريا. [Page: 11]" 
+        }
+    ];
+    // ==========================================
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 45; 
+
+    document.getElementById('quiz-title-display').innerText = quizTitle;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = (currentQuestionIndex + 1) + ". " + currentQuestion.question;
+        
+        const progressPercent = ((currentQuestionIndex) / mcqQuestions.length) * 100;
+        document.getElementById('progress').style.width = progressPercent + "%";
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => selectAnswer(index, button);
+            container.appendChild(button);
+        });
+        
+        startTimer();
+    }
+
+    function resetState() {
+        clearInterval(timer);
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('timer').innerText = '';
+    }
+
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                disableOptions();
+                const currentQuestion = mcqQuestions[currentQuestionIndex];
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons[currentQuestion.correct].classList.add('correct');
+                playSound('wrong');
+                showExplanation();
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }, 1000);
+    }
+
+    function selectAnswer(selectedIndex, btn) {
+        clearInterval(timer);
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        const correctIndex = currentQuestion.correct;
+        const allButtons = document.querySelectorAll('.option-btn');
+
+        if (selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            score++;
+            playSound('correct');
+        } else {
+            btn.classList.add('wrong');
+            allButtons[correctIndex].classList.add('correct');
+            playSound('wrong');
+        }
+
+        disableOptions();
+        showExplanation();
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function disableOptions() {
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(button => button.classList.add('disabled'));
+    }
+
+    function showExplanation() {
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('explanation-text').innerText = currentQuestion.explanation;
+        document.getElementById('explanation').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < mcqQuestions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const percentage = Math.round((score / mcqQuestions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        
+        let rank = "Fail (راسب)";
+        if (percentage >= 90) rank = "Excellent (ممتاز) 🌟";
+        else if (percentage >= 80) rank = "Very Good (جيد جداً) 👏";
+        else if (percentage >= 65) rank = "Good (جيد) 👍";
+        else if (percentage >= 50) rank = "Pass (مقبول) 😐";
+        
+        document.getElementById('rank-text').innerText = rank;
+
+        const message = `Hello Dr. El-Sayed, I completed the exam: [${quizTitle}]\nScore: ${percentage}% (${score}/${mcqQuestions.length})\nRank: ${rank}`;
+        const encodedMsg = encodeURIComponent(message);
+        
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encodedMsg}`;
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+
+    function playSound(type) {
+        const id = type === 'correct' ? 'sound-correct' : 'sound-wrong';
+        document.getElementById(id).play().catch(e => {});
+    }
+</script>
+</body>
+</html>
